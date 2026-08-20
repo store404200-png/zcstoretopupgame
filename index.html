@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZCSTORE</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+@keyframes bgDrift{
+    0%{background-position:0% 0%, 100% 100%, 0 0;}
+    50%{background-position:60% 40%, 30% 70%, 0 0;}
+    100%{background-position:0% 0%, 100% 100%, 0 0;}
+}
+
+body{
+    font-family:Arial,sans-serif;
+    color:#fff;
+    min-height:100vh;
+    background-color:#05070c;
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(59,130,246,.20), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(37,99,235,.16), transparent 45%),
+        linear-gradient(180deg,#05070c,#05070c);
+    background-size:200% 200%, 200% 200%, 100% 100%;
+    animation:bgDrift 18s ease-in-out infinite;
+}
+
+@keyframes headerGlow{
+    0%,100%{box-shadow:0 1px 0 #202938, 0 0 24px rgba(59,130,246,0);}
+    50%{box-shadow:0 1px 0 #202938, 0 0 24px rgba(59,130,246,.10);}
+}
+
+header{
+    background:rgba(12,17,25,.85);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid #202938;
+    padding:18px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    animation:headerGlow 6s ease-in-out infinite;
+}
+
+.header{
+    max-width:1000px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:23px;
+    font-weight:800;
+    letter-spacing:.3px;
+}
+
+.logo span{
+    background:linear-gradient(90deg,#3b82f6,#93c5fd,#3b82f6);
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:shine 4s linear infinite;
+}
+
+@keyframes shine{
+    to{background-position:200% center;}
+}
+
+@keyframes pulseDot{
+    0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55);}
+    50%{box-shadow:0 0 0 5px rgba(34,197,94,0);}
+}
+
+.status{
+    color:#22c55e;
+    font-size:12px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.status::before{
+    content:"";
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#22c55e;
+    display:inline-block;
+    animation:pulseDot 1.8s ease-in-out infinite;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:30px 16px;
+}
+
+.page{
+    display:none;
+}
+
+@keyframes pageIn{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.page.active{
+    display:block;
+    animation:pageIn .45s ease both;
+}
+
+.hero{
+    margin-bottom:25px;
+}
+
+.hero h1{
+    font-size:30px;
+    margin-bottom:7px;
+    background:linear-gradient(90deg,#fff,#93c5fd);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.hero p{
+    color:#8995a7;
+    font-size:14px;
+}
+
+/* GAME GRID */
+
+.games{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+}
+
+@keyframes cardIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.game{
+    position:relative;
+    background:linear-gradient(160deg,#101620,#0b0f17);
+    border:1px solid #222d3d;
+    border-radius:16px;
+    padding:20px;
+    cursor:pointer;
+    transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    overflow:hidden;
+    opacity:0;
+    animation:cardIn .5s ease forwards;
+}
+
+.games .game:nth-child(1){animation-delay:.02s}
+.games .game:nth-child(2){animation-delay:.06s}
+.games .game:nth-child(3){animation-delay:.10s}
+.games .game:nth-child(4){animation-delay:.14s}
+.games .game:nth-child(5){animation-delay:.18s}
+.games .game:nth-child(6){animation-delay:.22s}
+.games .game:nth-child(7){animation-delay:.26s}
+.games .game:nth-child(8){animation-delay:.30s}
+.games .game:nth-child(9){animation-delay:.34s}
+.games .game:nth-child(10){animation-delay:.38s}
+
+.game::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(160px circle at var(--mx,50%) var(--my,0%), rgba(59,130,246,.14), transparent 60%);
+    opacity:0;
+    transition:opacity .25s ease;
+    pointer-events:none;
+}
+
+.game:hover::before{
+    opacity:1;
+}
+
+.game:hover{
+    border-color:#3b82f6;
+    transform:translateY(-4px);
+    box-shadow:0 10px 26px -12px rgba(59,130,246,.45);
+}
+
+.icon{
+    width:52px;
+    height:52px;
+    background:#182235;
+    border:1px solid #26344a;
+    border-radius:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    color:#60a5fa;
+    transition:box-shadow .25s ease, transform .25s ease;
+}
+
+.game:hover .icon{
+    box-shadow:0 0 0 4px rgba(59,130,246,.12), 0 0 18px rgba(59,130,246,.35);
+    transform:scale(1.05);
+}
+
+.game h2{
+    margin-top:15px;
+    font-size:17px;
+}
+
+.game p{
+    color:#8995a7;
+    font-size:12px;
+    margin-top:5px;
+}
+
+.open{
+    color:#60a5fa;
+    font-size:12px;
+    font-weight:bold;
+    margin-top:17px;
+    display:inline-block;
+    transition:transform .25s ease;
+}
+
+.game:hover .open{
+    transform:translateX(4px);
+}
+
+/* PRODUCTS */
+
+.top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.back{
+    background:#111823;
+    color:#fff;
+    border:1px solid #293548;
+    padding:9px 13px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.back:hover{
+    border-color:#3b82f6;
+    background:#0f1826;
+    transform:translateX(-2px);
+}
+
+.title h2{
+    font-size:21px;
+}
+
+.title p{
+    color:#8995a7;
+    font-size:12px;
+    margin-top:3px;
+}
+
+.search{
+    width:100%;
+    background:#101620;
+    color:#fff;
+    border:1px solid #293548;
+    padding:13px;
+    border-radius:9px;
+    outline:none;
+    margin-bottom:14px;
+    transition:border-color .2s ease, box-shadow .2s ease;
+}
+
+.search:focus{
+    border-color:#3b82f6;
+    box-shadow:0 0 0 3px rgba(59,130,246,.18);
+}
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:9px;
+}
+
+@keyframes cardIn2{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.product{
+    background:#101620;
+    border:1px solid #202b3b;
+    border-radius:11px;
+    padding:13px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    opacity:0;
+    animation:cardIn2 .35s ease forwards;
+    transition:border-color .2s ease, transform .2s ease;
+}
+
+.product:hover{
+    border-color:#2c3d56;
+    transform:translateY(-2px);
+}
+
+.product-name{
+    font-size:13px;
+    font-weight:bold;
+    line-height:1.4;
+}
+
+.price{
+    color:#60a5fa;
+    font-size:13px;
+    font-weight:bold;
+    margin-top:4px;
+}
+
+.buy{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(90deg,#2563eb,#3b82f6);
+    color:#fff;
+    border:0;
+    border-radius:7px;
+    padding:9px 12px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .2s ease;
+}
+
+.buy::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-60%;
+    width:40%;
+    height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+    transform:skewX(-20deg);
+    transition:left .5s ease;
+}
+
+.buy:hover::after{
+    left:130%;
+}
+
+.buy:hover{
+    box-shadow:0 6px 16px -6px rgba(59,130,246,.6);
+    transform:translateY(-1px);
+}
+
+
+
+/* ORDER */
+
+.order-box{
+    max-width:560px;
+    margin:auto;
+    background:linear-gradient(160deg,#101620,#0b0f17);
+    border:1px solid #222d3d;
+    border-radius:16px;
+    padding:20px;
+    animation:cardIn .4s ease both;
+}
+
+.order-box h2{
+    font-size:21px;
+}
+
+.sub{
+    color:#8995a7;
+    font-size:12px;
+    margin-top:4px;
+    margin-bottom:18px;
+}
+
+.selected{
+    background:#080d14;
+    border:1px solid #293548;
+    border-radius:10px;
+    padding:13px;
+    margin-bottom:18px;
+}
+
+.selected small{
+    color:#8995a7;
+}
+
+.selected strong{
+    display:block;
+    margin-top:5px;
+}
+
+.selected-price{
+    color:#60a5fa;
+    margin-top:5px;
+    font-weight:bold;
+}
+
+label{
+    display:block;
+    color:#b8c2d0;
+    font-size:12px;
+    margin:13px 0 6px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    background:#080c13;
+    color:#fff;
+    border:1px solid #293548;
+    border-radius:8px;
+    outline:none;
+    transition:border-color .2s ease, box-shadow .2s ease;
+}
+
+input:focus{
+    border-color:#3b82f6;
+    box-shadow:0 0 0 3px rgba(59,130,246,.18);
+}
+
+.summary{
+    border-top:1px solid #293548;
+    margin-top:18px;
+    padding-top:12px;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin:8px 0;
+}
+
+.row span:first-child{
+    color:#8995a7;
+}
+
+.total{
+    border-top:1px solid #293548;
+    padding-top:12px;
+    font-size:16px;
+    font-weight:bold;
+}
+
+.total span:last-child{
+    color:#60a5fa;
+}
+
+@keyframes orderPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.35);}
+    50%{box-shadow:0 0 0 7px rgba(22,163,74,0);}
+}
+
+.order{
+    width:100%;
+    margin-top:18px;
+    padding:13px;
+    background:linear-gradient(90deg,#15803d,#16a34a,#22c55e);
+    background-size:200% auto;
+    border:0;
+    color:white;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform .15s ease, background-position .4s ease;
+    animation:orderPulse 2.4s ease-in-out infinite;
+}
+
+.order:hover{
+    background-position:right center;
+    transform:translateY(-1px);
+}
+
+.empty{
+    display:none;
+    text-align:center;
+    color:#8995a7;
+    padding:30px;
+}
+
+footer{
+    text-align:center;
+    color:#596579;
+    font-size:11px;
+    padding:30px;
+    margin-top:30px;
+    border-top:1px solid #151d29;
+}
+
+@media(max-width:650px){
+    .games,
+    .products{
+        grid-template-columns:1fr;
+    }
+
+    .hero h1{
+        font-size:27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="header">
+    <div class="logo">ZC<span>STORE</span></div>
+    <div class="status">Online</div>
+</div>
+</header>
+
+
+<div class="container">
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="page active">
+
+<div class="hero">
+    <h1>Top Up Game & Digital</h1>
+    <p>Pilih produk yang ingin kamu beli.</p>
+</div>
+
+<div class="games">
+
+<div class="game" onclick="openGame('ff')">
+    <div class="icon">FF</div>
+    <h2>Free Fire</h2>
+    <p>Diamond Free Fire</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('ml')">
+    <div class="icon">ML</div>
+    <h2>Mobile Legends</h2>
+    <p>Diamond & Pass</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('coa')">
+    <div class="icon">COA</div>
+    <h2>Crystal of Atlan</h2>
+    <p>Opals</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('aov')">
+    <div class="icon">AOV</div>
+    <h2>Arena of Valor</h2>
+    <p>Vouchers</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('bigo')">
+    <div class="icon">BIGO</div>
+    <h2>Bigo Live</h2>
+    <p>Diamonds</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('coc')">
+    <div class="icon">COC</div>
+    <h2>Clash of Clans</h2>
+    <p>Gems</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('hok')">
+    <div class="icon">HOK</div>
+    <h2>Honor of Kings</h2>
+    <p>Tokens</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('mcgg')">
+    <div class="icon">MCGG</div>
+    <h2>Magic Chess Go Go</h2>
+    <p>Diamonds</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('lita')">
+    <div class="icon">LITA</div>
+    <h2>Topup Lita</h2>
+    <p>Lita Coins</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+<div class="game" onclick="openGame('pubg')">
+    <div class="icon">PUBG</div>
+    <h2>PUBG Mobile</h2>
+    <p>UC Indonesia</p>
+    <div class="open">Lihat Produk →</div>
+</div>
+
+</div>
+</section>
+
+
+<!-- SEMUA GAME AKAN DITAMPILKAN DI SINI -->
+
+<section id="productsPage" class="page">
+
+<div class="top">
+    <button class="back" onclick="goDashboard()">←</button>
+
+    <div class="title">
+        <h2 id="gameTitle"></h2>
+        <p id="gameSubtitle"></p>
+    </div>
+</div>
+
+<input
+    id="search"
+    class="search"
+    type="text"
+    placeholder="Cari produk..."
+    oninput="searchProducts()"
+>
+
+<div id="products" class="products"></div>
+
+<div id="empty" class="empty">
+    Produk tidak ditemukan.
+</div>
+
+</section>
+
+
+<!-- ORDER -->
+
+<section id="orderPage" class="page">
+
+<div class="top">
+    <button class="back" onclick="backProducts()">←</button>
+
+    <div class="title">
+        <h2>Detail Pesanan</h2>
+        <p>Masukkan data yang diperlukan.</p>
+    </div>
+</div>
+
+
+<div class="order-box">
+
+<h2>Konfirmasi Pesanan</h2>
+
+<div class="sub">
+    Pastikan data yang dimasukkan sudah benar.
+</div>
+
+
+<div class="selected">
+
+<small>PRODUK</small>
+
+<strong id="selectedName"></strong>
+
+<div
+    id="selectedPrice"
+    class="selected-price">
+</div>
+
+</div>
+
+
+<div id="formArea"></div>
+
+
+<div class="summary">
+
+<div class="row">
+    <span>Harga Produk</span>
+    <span id="productPrice"></span>
+</div>
+
+<div class="row">
+    <span>Biaya Admin</span>
+    <span id="adminFee"></span>
+</div>
+
+<div class="row total">
+    <span>Total</span>
+    <span id="totalPrice"></span>
+</div>
+
+</div>
+
+
+<button
+    class="order"
+    onclick="sendOrder()"
+>
+    PESAN VIA WHATSAPP
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+
+<footer>
+ZCSTORE V0.01
+</footer>
+
+
+<script>
+
+/* NOMOR WHATSAPP */
+
+const WA = "6281214258616";
+
+
+/* DATA */
+
+const DATA = {
+
+ff:{
+title:"Free Fire",
+subtitle:"Diamond Free Fire",
+fields:["ID Player","Server"],
+items:[
+["10 Diamond","1K"],
+["20 Diamond","3K"],
+["30 Diamond","5K"],
+["40 Diamond","6K"],
+["55 Diamond","7K"],
+["75 Diamond","9K"],
+["80 Diamond","10K"],
+["90 Diamond","12K"],
+["120 Diamond","15K"],
+["130 Diamond","17K"],
+["150 Diamond","19K"],
+["160 Diamond","21K"],
+["190 Diamond","24K"],
+["200 Diamond","26K"],
+["250 Diamond","33K"],
+["280 Diamond","35K"],
+["300 Diamond","39K"],
+["350 Diamond","45K"],
+["375 Diamond","49K"],
+["405 Diamond","52K"],
+["425 Diamond","54K"],
+["475 Diamond","61K"],
+["510 Diamond","65K"],
+["515 Diamond","68K"],
+["545 Diamond","70K"],
+["635 Diamond","81K"],
+["770 Diamond","94K"],
+["790 Diamond","94K"],
+["860 Diamond","107K"],
+["930 Diamond","116K"],
+["1075 Diamond","134K"],
+["1100 Diamond","127K"],
+["1200 Diamond","154K"],
+["1300 Diamond","170K"],
+["1450 Diamond","181K"],
+["1510 Diamond","196K"],
+["1580 Diamond","204K"],
+["1795 Diamond","226K"],
+["1800 Diamond","227K"],
+["2000 Diamond","257K"]
+]},
+
+ml:{
+title:"Mobile Legends",
+subtitle:"Diamond, Pass & Membership",
+fields:["User ID","Zone ID"],
+items:[
+["5 Diamond Mobile Legend","Rp 1.537"],
+["12 Diamond Mobile Legend","Rp 3.387"],
+["19 Diamond Mobile Legend","Rp 5.288"],
+["28 Diamond Mobile Legend","Rp 7.707"],
+["33 Diamond Mobile Legend","Rp 9.164"],
+["36 Diamond Mobile Legend","Rp 10.202"],
+["44 Diamond Mobile Legend","Rp 11.462"],
+["56 Diamond Mobile Legend","Rp 15.115"],
+["59 Diamond Mobile Legend","Rp 15.243"],
+["70 Diamond Mobile Legend","Rp 18.694"],
+["86 Diamond Mobile Legend","Rp 22.765"],
+["1x Weekly Diamond Pass","Rp 27.610"],
+["112 Diamond Mobile Legend","Rp 29.369"],
+["172 Diamond Mobile Legend","Rp 44.597"],
+["185 Diamond Mobile Legend","Rp 47.878"],
+["2x Mobile Legends Weekly Diamond Pass","Rp 54.820"],
+["222 Diamond Mobile Legend","Rp 57.156"],
+["240 Diamond Mobile Legend","Rp 58.725"],
+["257 Diamond Mobile Legend","Rp 65.320"],
+["Mobile Legends Coupon Pass","Rp 69.215"],
+["284 Diamond Mobile Legend","Rp 72.562"],
+["282 Diamond Mobile Legend","Rp 74.102"],
+["296 Diamond Mobile Legend","Rp 76.285"],
+["Starlight Membership","Rp 77.100"],
+["3x Mobile Legends Weekly Diamond Pass","Rp 82.055"],
+["344 Diamond Mobile Legend","Rp 88.535"],
+["370 Diamond Mobile Legend","Rp 96.097"],
+["429 Diamond Mobile Legend","Rp 109.125"],
+["4x Mobile Legends Weekly Diamond Pass","Rp 109.290"],
+["STARLIGHT MEMBER+193 DIAMOND","Rp 130.468"],
+["514 Diamond Mobile Legend","Rp 133.335"],
+["5x Mobile Legends Weekly Diamond Pass","Rp 138.200"],
+["568 Diamond Mobile Legend","Rp 141.895"],
+["Mobile Legend Twilight Pass","Rp 142.889"],
+["Twilight Pass","Rp 145.334"],
+["600 Diamond Mobile Legend","Rp 150.675"],
+["706 Diamond Mobile Legend","Rp 177.375"],
+["875 Diamond Mobile Legend","Rp 219.354"],
+["963 Diamond Mobile Legend","Rp 237.325"],
+["1050 Diamond Mobile Legend","Rp 259.092"],
+["1159 Diamond Mobile Legend","Rp 291.234"],
+["1220 Diamond Mobile Legend","Rp 300.249"],
+["1412 Diamond Mobile Legend","Rp 356.663"],
+["1830 Diamond Mobile Legend","Rp 459.131"],
+["2195 Diamond Mobile Legend","Rp 522.393"],
+["3688 Diamond Mobile Legend","Rp 898.105"],
+["5372 (4826+546) Diamond Mobile Legend","Rp 1.286.051"],
+["6030 (5124+906) Diamond Mobile Legend","Rp 1.429.763"]
+]},
+
+coa:{
+title:"Crystal of Atlan",
+subtitle:"Opals & Pass",
+fields:["ID Player"],
+items:[
+["60 Opals + 9 Bonus","Rp 17.336"],
+["Phantasium Pass (15 Days) + 8 Opals","Rp 45.798"],
+["Phantasium Pass (30 Days) + 14 Opals","Rp 78.248"],
+["300 Opals + 60 Bonus","Rp 80.237"],
+["980 Opals + 229 Bonus","Rp 250.480"],
+["1.980 Opals + 499 Bonus","Rp 479.819"],
+["3.280 Opals + 965 Bonus","Rp 798.298"],
+["6.480 Opals + 2.126 Bonus","Rp 1.599.563"],
+["19.800 Opals + 6.500 Bonus","Rp 4.780.835"],
+["32.800 Opals + 10.771 Bonus","Rp 7.971.107"]
+]},
+
+aov:{
+title:"Arena of Valor",
+subtitle:"Vouchers",
+fields:["ID Player"],
+items:[
+["40 Vouchers","Rp 8.575"],
+["90 Vouchers","Rp 17.000"],
+["230 Vouchers","Rp 42.275"],
+["470 Vouchers","Rp 84.375"],
+["950 Vouchers","Rp 168.575"],
+["1430 Vouchers","Rp 252.775"],
+["2390 Vouchers","Rp 421.175"],
+["4800 Vouchers","Rp 851.580"],
+["24050 Vouchers","Rp 4.240.440"],
+["48200 Vouchers","Rp 8.514.450"]
+]},
+
+bigo:{
+title:"Bigo Live",
+subtitle:"Diamonds",
+fields:["ID Bigo"],
+items:[
+["10 Diamonds","Rp 3.350"],
+["20 Diamonds","Rp 6.460"],
+["25 Diamonds","Rp 8.137"],
+["40 Diamonds","Rp 13.146"],
+["44 Diamonds","Rp 14.548"],
+["50 Diamonds","Rp 16.750"],
+["74 Diamonds","Rp 23.750"],
+["80 Diamonds","Rp 25.948"],
+["100 Diamonds","Rp 30.370"],
+["148 Diamonds","Rp 47.048"],
+["150 Diamonds","Rp 48.128"],
+["160 Diamonds","Rp 51.046"],
+["200 Diamonds","Rp 60.350"],
+["222 Diamonds","Rp 70.048"],
+["230 Diamonds","Rp 72.150"],
+["240 Diamonds","Rp 77.037"],
+["250 Diamonds","Rp 80.146"],
+["173 Diamonds","Rp 84.050"],
+["297 Diamonds","Rp 93.650"],
+["300 Diamonds","Rp 96.050"],
+["335 Diamonds","Rp 114.057"],
+["400 Diamonds","Rp 127.350"],
+["460 Diamonds","Rp 144.046"],
+["500 Diamonds","Rp 150.050"],
+["671 Diamonds","Rp 211.037"],
+["700 Diamonds","Rp 217.046"],
+["750 Diamonds","Rp 238.046"],
+["800 Diamonds","Rp 250.150"],
+["848 Diamonds","Rp 265.046"],
+["980 Diamonds","Rp 305.260"]
+]},
+
+coc:{
+title:"Clash of Clans",
+subtitle:"Gems",
+fields:["Player Tag"],
+items:[
+["80 Gems Powered by Google Play","Rp 18.910"],
+["500 Gems Powered by Google Play","Rp 88.865"],
+["1200 Gems Powered by Google Play","Rp 183.720"],
+["2500 Gems Powered by Google Play","Rp 355.315"],
+["6500 Gems Powered by Google Play","Rp 799.370"],
+["14000 Gems Powered by Google Play","Rp 1.728.195"]
+]},
+
+hok:{
+title:"Honor of Kings",
+subtitle:"Tokens",
+fields:["ID Player"],
+items:[
+["16 + 1 Tokens","Rp 3.330"],
+["80 + 8 Tokens","Rp 16.975"],
+["240 + 17 Tokens","Rp 47.475"],
+["400 + 32 Tokens","Rp 77.675"],
+["560 + 45 Tokens","Rp 107.635"],
+["800 + 95 Tokens","Rp 158.150"],
+["1200 + 153 Tokens","Rp 225.840"],
+["2400 + 324 Tokens","Rp 452.790"],
+["4.000 + 580 Tokens","Rp 695.259"],
+["8.000 + 1160 Tokens","Rp 1.433.620"]
+]},
+
+mcgg:{
+title:"Magic Chess Go Go",
+subtitle:"Diamonds",
+fields:["User ID","Zone ID"],
+items:[
+["5 Diamonds","Rp 1.563"],
+["12 Diamonds","Rp 3.203"],
+["19 Diamonds","Rp 4.843"],
+["28 Diamonds","Rp 7.030"],
+["44 Diamonds","Rp 11.188"],
+["59 Diamonds","Rp 14.684"],
+["85 Diamonds","Rp 21.245"],
+["170 Diamonds","Rp 42.634"],
+["240 Diamonds","Rp 58.590"],
+["296 Diamonds","Rp 69.973"],
+["408 Diamonds","Rp 98.693"],
+["568 Diamonds","Rp 136.369"],
+["875 Diamonds","Rp 208.669"],
+["2010 Diamonds","Rp 458.400"],
+["4830 Diamonds","Rp 1.072.016"]
+]},
+
+lita:{
+title:"Topup Lita",
+subtitle:"Lita Coins",
+fields:["ID"],
+items:[
+["300 Lita Coins","Rp 38.776"],
+["600 Lita Coins","Rp 75.076"],
+["1000 Lita Coins","Rp 122.605"],
+["2000 Lita Coins","Rp 242.685"],
+["5000 Lita Coins","Rp 602.874"]
+]},
+
+pubg:{
+title:"PUBG Mobile Region INDO",
+subtitle:"UC Indonesia",
+fields:["ID Player"],
+items:[
+["CEK ID PUBG","Rp 0"],
+["30 UC Indo","Rp 6.886"],
+["60 UC Indo","Rp 16.896"],
+["120 UC Indo","Rp 33.401"],
+["180 UC Indo","Rp 49.864"],
+["240 UC Indo","Rp 66.327"],
+["325 (300+25) UC Indo","Rp 80.049"],
+["385 (360+25) UC Indo","Rp 99.619"],
+["445 (420+25) UC Indo","Rp 116.082"],
+["505 (480+25) UC Indo","Rp 132.410"],
+["565 (540+25) UC Indo","Rp 149.008"],
+["660 (600+60) UC Indo","Rp 167.282"],
+["720 (660+60) UC Indo","Rp 182.298"],
+["780 (720+60) UC Indo","Rp 198.761"],
+["840 (780+60) UC Indo","Rp 218.302"],
+["900 (840+60) UC Indo","Rp 231.687"],
+["985 (900+85) UC Indo","Rp 246.611"],
+["1105 (1020+85) UC Indo","Rp 281.417"],
+["1165 (1080+85) UC Indo","Rp 297.880"],
+["1320 (1200+120) UC Indo","Rp 328.605"],
+["1500 (1380+120) UC Indo","Rp 377.372"],
+["1800 (1500+300) UC Indo","Rp 414.121"],
+["1920 (1620+300) UC Indo","Rp 457.366"],
+["1980 (1680+300) UC Indo","Rp 463.485"],
+["2125 (1800+325) UC Indo","Rp 496.751"],
+["2460 (2100+360) UC Indo","Rp 579.331"],
+["2785 (2400+385) UC Indo","Rp 656.467"],
+["3120 (2700+420) UC Indo","Rp 738.845"]
+]}
+};
+
+
+/* VARIABEL */
+
+let currentGame="";
+let currentProduct="";
+let currentPrice=0;
+
+
+/* FORMAT */
+
+function money(n){
+    return "Rp "+Number(n).toLocaleString("id-ID");
+}
+
+function parsePrice(v){
+
+    return Number(
+        v.replace("Rp ","")
+         .replace(/\./g,"")
+         .replace("K","000")
+    );
+
+}
+
+
+/* ADMIN */
+
+function admin(price,game){
+
+    if(price<=45000) return 3000;
+
+    if(price<=95000) return 5000;
+
+    return 10000;
+
+}
+
+
+/* PAGE */
+
+function hidePages(){
+
+    document
+    .querySelectorAll(".page")
+    .forEach(x=>x.classList.remove("active"));
+
+}
+
+
+/* DASHBOARD */
+
+function goDashboard(){
+
+    hidePages();
+
+    document
+    .getElementById("dashboard")
+    .classList.add("active");
+
+}
+
+
+/* GAME */
+
+function openGame(game){
+
+    currentGame=game;
+
+    const d=DATA[game];
+
+    document
+    .getElementById("gameTitle")
+    .innerText=d.title;
+
+    document
+    .getElementById("gameSubtitle")
+    .innerText=d.subtitle;
+
+    document
+    .getElementById("search")
+    .value="";
+
+    render(d.items);
+
+    hidePages();
+
+    document
+    .getElementById("productsPage")
+    .classList.add("active");
+
+    window.scrollTo(0,0);
+
+}
+
+
+/* RENDER */
+
+function render(items){
+
+    const box=document.getElementById("products");
+
+    const empty=document.getElementById("empty");
+
+    box.innerHTML="";
+
+    if(items.length===0){
+
+        empty.style.display="block";
+
+        return;
+    }
+
+    empty.style.display="none";
+
+
+    items.forEach(item=>{
+
+        const div=document.createElement("div");
+
+        div.className="product";
+
+        div.innerHTML=`
+
+        <div>
+            <div class="product-name">
+                ${item[0]}
+            </div>
+
+            <div class="price">
+                ${item[1]}
+            </div>
+        </div>
+
+        <button class="buy">
+            BELI
+        </button>
+
+        `;
+
+        div.querySelector(".buy")
+        .onclick=()=>selectProduct(item);
+
+        box.appendChild(div);
+
+    });
+
+}
+
+
+/* SEARCH */
+
+function searchProducts(){
+
+    const key=
+    document
+    .getElementById("search")
+    .value
+    .toLowerCase();
+
+    const d=DATA[currentGame];
+
+    render(
+        d.items.filter(x=>
+            x[0].toLowerCase().includes(key)
+        )
+    );
+
+}
+
+
+/* SELECT */
+
+function selectProduct(item){
+
+    currentProduct=item[0];
+
+    currentPrice=parsePrice(item[1]);
+
+    const d=DATA[currentGame];
+
+    document
+    .getElementById("selectedName")
+    .innerText=item[0];
+
+    document
+    .getElementById("selectedPrice")
+    .innerText=money(currentPrice);
+
+    document
+    .getElementById("productPrice")
+    .innerText=money(currentPrice);
+
+    const feeNow=admin(currentPrice,currentGame);
+
+    document
+    .getElementById("adminFee")
+    .innerText=money(feeNow);
+
+    document
+    .getElementById("totalPrice")
+    .innerText=
+    money(currentPrice+feeNow);
+
+
+    let form="";
+
+    d.fields.forEach((field,i)=>{
+
+        form+=`
+
+        <label>${field}</label>
+
+        <input
+            id="field${i}"
+            type="text"
+            placeholder="Masukkan ${field}"
+        >
+
+        `;
+
+    });
+
+    document
+    .getElementById("formArea")
+    .innerHTML=form;
+
+
+    hidePages();
+
+    document
+    .getElementById("orderPage")
+    .classList.add("active");
+
+    window.scrollTo(0,0);
+
+}
+
+
+/* BACK */
+
+function backProducts(){
+
+    openGame(currentGame);
+
+}
+
+
+/* SEND */
+
+function sendOrder(){
+
+    const d=DATA[currentGame];
+
+    let values=[];
+
+    for(let i=0;i<d.fields.length;i++){
+
+        const input=
+        document.getElementById("field"+i);
+
+        if(!input.value.trim()){
+
+            alert(
+                "Masukkan "+d.fields[i]+" terlebih dahulu."
+            );
+
+            input.focus();
+
+            return;
+        }
+
+        values.push(input.value.trim());
+
+    }
+
+
+    const fee=admin(currentPrice,currentGame);
+
+    const total=currentPrice+fee;
+
+
+    let details="";
+
+    d.fields.forEach((field,i)=>{
+
+        details+=
+        "\n"+field+": "+values[i];
+
+    });
+
+
+    const message=
+`ORDER ZCSTORE
+
+Game: ${d.title}
+
+Produk:
+${currentProduct}
+
+Harga Produk:
+${money(currentPrice)}
+
+Biaya Admin:
+${money(fee)}
+
+Total:
+${money(total)}
+${details}
+
+Mohon diproses. Terima kasih.`;
+
+
+    const url=
+    "https://wa.me/"
+    +WA
+    +"?text="
+    +encodeURIComponent(message);
+
+
+    window.location.href=url;
+
+}
+
+</script>
+
+</body>
+</html>
